@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Needs Assessment Form</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            font-size: 14px;
+            background-color: #f4f6f9;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        form, .dashboard-section {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        /* Top Banner Style */
+        .tna-header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .tna-header-table td {
+            border: 1px solid #7f7f7f;
+            padding: 10px;
+            background-color: #d9d9d9;
+            vertical-align: middle;
+        }
+        .logo-section {
+            width: 10%;
+            text-align: center;
+            font-weight: bold;
+            background-color: #ffffff !important;
+        }
+        .title-section {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* Employee Info Metadata Style */
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+        .info-table td {
+            border: none;
+            padding: 6px 4px;
+            vertical-align: middle;
+        }
+        .info-table label {
+            font-weight: bold;
+        }
+        .info-table input[type="text"], .info-table input[type="date"], .info-table select {
+            width: 90%;
+            border: none;
+            border-bottom: 1px solid #000000;
+            outline: none;
+            font-size: 14px;
+            padding: 2px;
+            background: transparent;
+        }
+
+        /* Main Evaluation Table Style */
+        .main-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .main-table th, .main-table td {
+            border: 1px solid #7f7f7f;
+            padding: 10px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        .main-header {
+            background-color: #d9d9d9;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .sub-header {
+            background-color: #bfbfbf;
+            font-weight: bold;
+            text-align: center;
+        }
+        .section-banner {
+            background-color: #d9d9d9;
+            font-weight: bold;
+            text-align: center;
+            font-size: 15px;
+        }
+        .category-header {
+            background-color: #bfbfbf;
+            font-weight: bold;
+            text-align: center;
+            font-size: 14px;
+        }
+        .skills-col {
+            width: 60%;
+            font-weight: bold;
+        }
+        .rating-col {
+            width: 10%;
+            text-align: center;
+        }
+        .translation {
+            font-weight: normal;
+            color: #444;
+            font-style: italic;
+            display: block;
+            margin-top: 4px;
+        }
+        input[type="radio"], input[type="checkbox"] {
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+        .text-input-row td {
+            padding: 8px;
+            font-weight: bold;
+            background-color: #ffffff;
+        }
+        .text-area-box {
+            width: 100%;
+            height: 60px;
+            margin-top: 5px;
+            border: 1px solid #7f7f7f;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+
+        /* Custom Action Buttons */
+        .btn-container {
+            text-align: center;
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            color: white;
+            transition: 0.3s;
+        }
+        .btn-submit { background-color: #28a745; }
+        .btn-submit:hover { background-color: #218838; }
+        .btn-admin { background-color: #17a2b8; }
+        .btn-admin:hover { background-color: #138496; }
+        .btn-clear { background-color: #dc3545; padding: 6px 12px; font-size: 12px; }
+
+        /* Dashboard & Report Elements */
+        .dashboard-section { display: none; margin-top: 20px; }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .chart-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            text-align: center;
+        }
+        .chart-card h4 { margin-top: 0; color: #333; border-bottom: 1px solid #ddd; padding-bottom: 8px; }
+        canvas { max-height: 280px; }
+        
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #fff;
+        }
+        .report-table th, .report-table td {
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            text-align: left;
+        }
+        .report-table th { background-color: #e9ecef; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <form id="surveyForm" onsubmit="saveResponse(event)">
+        <table class="tna-header-table">
+            <tr>
+                <td class="logo-section">
+                    <span style="color:#7f7f7f; font-size: 11px;">[ LOGO ]</span>
+                </td>
+                <td class="title-section">TRAINING NEEDS ASSESSMENT FORM</td>
+            </tr>
+        </table>
+
+        <table class="info-table">
+            <tr>
+                <td style="width: 10%;"><label>Factory:</label></td>
+                <td style="width: 40%;"><input type="text" id="factory" name="factory" required></td>
+                <td style="width: 15%;"><label>Position:</label></td>
+                <td style="width: 35%;"><input type="text" id="position" name="position" required></td>
+            </tr>
+            <tr>
+                <td><label>Department:</label></td>
+                <td><input type="text" id="department" name="department" required></td>
+                <td><label>No. of Years in Service:</label></td>
+                <td><input type="text" id="years_service" name="years_service" required></td>
+            </tr>
+            <tr>
+                <td><label>Section:</label></td>
+                <td><input type="text" id="section" name="section" required></td>
+                <td><label>Date:</label></td>
+                <td><input type="date" id="assessment_date" name="assessment_date" required></td>
+            </tr>
+        </table>
+
+        <table class="main-table">
+            <tr>
+                <th colspan="5" class="main-header">Rank and File</th>
+            </tr>
+            
+            <tr>
+                <th class="sub-header" style="text-align: center;">Skills</th>
+                <th class="sub-header rating-col">Strength</th>
+                <th class="sub-header rating-col">Proficient</th>
+                <th class="sub-header rating-col">Developmental Need</th>
+                <th class="sub-header rating-col">Not Applicable</th>
+            </tr>
+            <tr>
+                <td class="skills-col">Measurement accuracy <span class="translation">(Sakto nga mga measurement)</span></td>
+                <td class="rating-col"><input type="radio" name="skill1" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="skill1" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="skill1" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="skill1" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Quality of finished product <span class="translation">(Kalidad sa mga nahumannga produkto)</span></td>
+                <td class="rating-col"><input type="radio" name="skill2" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="skill2" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="skill2" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="skill2" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Can identify and address the critical and bottle neck of the process of ones job <span class="translation">(Makakita ug makasulbad sa mga kritikalnga bantayanan sa proceso sa trabaho)</span></td>
+                <td class="rating-col"><input type="radio" name="skill3" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="skill3" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="skill3" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="skill3" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Meet required skills for the job <span class="translation">(Pagkab-ot sa gikinahanglan kahanas sa trabaho)</span></td>
+                <td class="rating-col"><input type="radio" name="skill4" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="skill4" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="skill4" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="skill4" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Interpersonal skills <span class="translation">(Ang mga kahanas sa interpersonal mao ang mga pamatasan ug pakiglambigit sa isig ka tawo aron maayo ang pakig-uban sa kaubang empleyado)</span></td>
+                <td class="rating-col"><input type="radio" name="skill5" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="skill5" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="skill5" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="skill5" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Communication Skills <span class="translation">(Pakighinabi, pagpadangat, papadayeg o pagpaambit sa mga ideya, pagpasabot o ang pagkasabot sa usag usa makatabang kini sa pagsalig ug pagtahod sa isig ka empleyado)</span></td>
+                <td class="rating-col"><input type="radio" name="skill6" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="skill6" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="skill6" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="skill6" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Technical knowledge and skills of ones job <span class="translation">(Teknikal nga kahibalo ug kahanas sa trabaho)</span></td>
+                <td class="rating-col"><input type="radio" name="skill7" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="skill7" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="skill7" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="skill7" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Innovative skills <span class="translation">(kahanas sa pagbag-o mao ang kahibalo ug abilidad sa paghimo ug pagpahiangay sa pagbag-o ug kasamtangan nahibal-an nga mga ideya nga makabenepisyo kanino ug sa imung team.)</span></td>
+                <td class="rating-col"><input type="radio" name="skill8" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="skill8" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="skill8" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="skill8" value="Not Applicable"></td>
+            </tr>
+
+            <tr>
+                <th class="sub-header" style="text-align: center;">Knowledge</th>
+                <th class="sub-header rating-col">Strength</th>
+                <th class="sub-header rating-col">Proficient</th>
+                <th class="sub-header rating-col">Developmental Need</th>
+                <th class="sub-header rating-col">Not Applicable</th>
+            </tr>
+            <tr>
+                <td class="skills-col">Understands Department Process & Methods <span class="translation">(Nakasabot sa Proseso ug Pamaagi sa Departamento)</span></td>
+                <td class="rating-col"><input type="radio" name="know1" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="know1" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="know1" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="know1" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Knowledge and understanding of key Performance Indicator(KPI)/ Key Result Area (KRA) of one's position <span class="translation">(Kahibalo ug nakasabot sa Key Performance Indicator (KPI) Key Result Area (KRA) sa usa ka posisyon)</span></td>
+                <td class="rating-col"><input type="radio" name="know2" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="know2" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="know2" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="know2" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Understands Job Functions / roles and responsibilities / tasks <span class="translation">(Kasabot sa mga gumbuhaton sa Trabaho / mga tahas ug mga responsibilidad / mga mga buluhaton)</span></td>
+                <td class="rating-col"><input type="radio" name="know3" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="know3" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="know3" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="know3" value="Not Applicable"></td>
+            </tr>
+
+            <tr>
+                <th class="sub-header" style="text-align: center;">Abilities</th>
+                <th class="sub-header rating-col">Strength</th>
+                <th class="sub-header rating-col">Proficient</th>
+                <th class="sub-header rating-col">Developmental Need</th>
+                <th class="sub-header rating-col">Not Applicable</th>
+            </tr>
+            <tr>
+                <td class="skills-col">Initiative <span class="translation">(Pagtrabaho nga dili kanunay sultihan, molihok ug mobuhat ug mga lakang kung angay nga buhaton.)</span></td>
+                <td class="rating-col"><input type="radio" name="ability1" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="ability1" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="ability1" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="ability1" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Aggressiveness <span class="translation">(porsigido sa maghimo sa mga kausaban ug interesado)</span></td>
+                <td class="rating-col"><input type="radio" name="ability2" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="ability2" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="ability2" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="ability2" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Detailed <span class="translation">(Pagtagad pag-ayo sa tanang gagmay nga mga detalye kon magtrabaho sa usa ka buluhaton sa pagkompleto sa matag buluhaton nga walay kasaypanan kutob sa mahimo sa dili pa mobalhin sa sunod nga buluhaton.)</span></td>
+                <td class="rating-col"><input type="radio" name="ability3" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="ability3" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="ability3" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="ability3" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Accountability <span class="translation">(Tungkulin o pagpanag-iya sa mga resulta sa usa ka buluhaton nga responsable motubag alang sa mga aksyon ug sa mga resulta nga nakab-ot o pagpanag-iya sa imong kaugalingon nga mga aksyon imbes nga ibutang ang pagbasol sa uban, labi na kung ang mga plano wala makab-ot ang gitinguha nga mga sangputanan.)</span></td>
+                <td class="rating-col"><input type="radio" name="ability4" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="ability4" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="ability4" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="ability4" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Adaptability to new organizational structure / new job assignment <span class="translation">(Pagpahiangay sa bag-ong istructura sa organisasyon / bag-ong gitinguha nga mga trabaho.)</span></td>
+                <td class="rating-col"><input type="radio" name="ability5" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="ability5" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="ability5" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="ability5" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Emotional Resilience <span class="translation">(ability to respond to stressful or unexpected situations and crisis. / Emotional nga kalig-on abilidad sa pagtubag sa tensiyonado o wala damha nga mga sitwasyon o krisis)</span></td>
+                <td class="rating-col"><input type="radio" name="ability6" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="ability6" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="ability6" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="ability6" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Reliability <span class="translation">(Abilidad sa usa ka empleyado sa pagdumala sa mga responsibilidad nga kasaligan aron ma kompleto ang mga buluhaton nga walay pagdumala. Lawom ang pagsabot sa pagdawat sa bag-ong mga ideya ug maayo nga pag-dawat sa mga pagsaway, kapakyasan ug sugyot alang sa trabaho.)</span></td>
+                <td class="rating-col"><input type="radio" name="ability7" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="ability7" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="ability7" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="ability7" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Self Management / Self Control <span class="translation">(Pagdumala sa kaugalingon / Pagpugong sa Kaugalingon.)</span></td>
+                <td class="rating-col"><input type="radio" name="ability8" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="ability8" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="ability8" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="ability8" value="Not Applicable"></td>
+            </tr>
+            <tr>
+                <td class="skills-col">Attendance <span class="translation">(pagpakita ug kakugi ug interes sa pagtungha sa trabaho)</span></td>
+                <td class="rating-col"><input type="radio" name="ability9" value="Strength" required></td>
+                <td class="rating-col"><input type="radio" name="ability9" value="Proficient"></td>
+                <td class="rating-col"><input type="radio" name="ability9" value="Developmental Need"></td>
+                <td class="rating-col"><input type="radio" name="ability9" value="Not Applicable"></td>
+            </tr>
+
+            <tr>
+                <th colspan="5" class="section-banner">Required Mandatory Trainings To All Employees for Compliance</th>
+            </tr>
+            
+            <tr>
+                <th colspan="4" class="category-header">Labor</th>
+                <th class="sub-header" style="font-size: 11px;">Status</th>
+            </tr>
+            <tr>
+                <td colspan="4">New Employee Orientation Program</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="New Employee Orientation"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Company Handbook / Company Code og Discipline</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Company Handbook / Code of Discipline"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Code of Discipline Handling Procedure</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Code of Discipline Handling"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Grievance Mechanism and Management Procedure</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Grievance Mechanism"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Discrimination, Harassment / Abuse and Retaliation</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Discrimination & Harassment"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Freedom of Movement</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Freedom of Movement"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Safe Space Policy</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Safe Space Policy"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Compensation and Benefits</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Compensation & Benefits"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Computation and Composition of Salary</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Salary Computation"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Fair Labor Association (FLA)</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Fair Labor Association (FLA)"></td>
+            </tr>
+
+            <tr>
+                <th colspan="4" class="category-header">Safety</th>
+                <th class="sub-header" style="font-size: 11px;">Status</th>
+            </tr>
+            <tr>
+                <td colspan="4" style="font-weight: bold; background-color: #f2f2f2;">8 Hours Mandatory:</td>
+                <td style="background-color: #f2f2f2;"></td>
+            </tr>
+            <tr>
+                <td colspan="4" style="padding-left: 25px;">Module 1: Introduction To OSH / RA11058 and its IRR, PD 626 , Company OSH policies and Programs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      Introduction To OSH / RA11058 and its IRR, PD 626 , Company OSH policies and Programs                                                                                                                                                                                                                                                                                                                        </td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Intro to OSH / RA11058"></td>
+            </tr>
+            <tr>
+                <td colspan="4" style="padding-left: 25px;">Module 2: General Concepts on OSH, Accident  Caution Theories and Prevention, Safety Hazards , Hazard Health & Risk, Unsafe Act and Unsafe  Condition  </td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="General OSH Concepts"></td>
+            </tr>
+            <tr>
+                <td colspan="4" style="padding-left: 25px;">Module 3:Basic Safety Rules and Measures for Workplace Hazards, Machine Safety, Electrical Safety, Fire Safety, Chemical Safety, Housekeeping , Materials Handling and Storage</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Basic Safety Rules"></td>
+            </tr>
+            <tr>
+                <td colspan="4" style="padding-left: 25px;">Module 4:Hazard Indentification, Risk assessment and Control (HIRAC), Safety and Health Hazards, Risk Assessment and Prioritization, Application of Controls ( Elimination , Substitution, Engineering, Administrative & PPE)</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="HIRAC"></td>
+            </tr>
+            <tr>
+                <td colspan="4" style="padding-left: 25px;">Module 5:Workplace Emergency Preparedness: Earthquake / Fire / Bomb Threat), Roles of OSH Personnel, Responses during Emergency, Conduct Emergency Drills ( Earthquake , Fire , Bomb Threats)</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Emergency Preparedness"></td>
+            </tr>
+            <tr>
+                <td colspan="4" style="padding-left: 25px;">Module 6:Administrative OSH  Requirement; Reportorial Requirement and Prescriptive Period of Submission ( R1020, AEDR , WAIR ,AMR RSO & Minutes of MEETING) Mandatory OSH Programs & Penalties for violations.</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Admin OSH Requirements"></td>
+            </tr>
+            <tr>
+                <td colspan="4">BOSH (SO1,SO2,SO3,SO4)</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="BOSH (SO1-SO4)"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Basic Emergency & Disaster Preparedness Seminar - Fire Brigade Training</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Fire Brigade Training"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Defensive Driving / Forklift Operation</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Defensive Driving / Forklift"></td>
+            </tr>
+            <tr>
+                <td colspan="4">NC II Electrical Installation Maintenance / Electrician</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="NC II Electrical"></td>
+            </tr>
+            <tr>
+                <td colspan="4">ISO 45001:2018 Occupational Health and Safety Management System</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="ISO 45001:2018"></td>
+            </tr>
+            <tr>
+                <td colspan="4">ISO 14001:2015 Environmental Management System</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="ISO 14001:2015"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Resource conservation training (energy, water, paper)</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Resource Conservation"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Waste Management</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Waste Management"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Confine Space & Ladder Safety</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Confined Space & Ladder Safety"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Lock out Tag Out</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Lock Out Tag Out (LOTO)"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Chemical Handling & MSDS - Understanding Material Safety and Data Sheet</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Chemical Handling & MSDS"></td>
+            </tr>
+
+            <tr>
+                <th colspan="4" class="category-header">Health</th>
+                <th class="sub-header" style="font-size: 11px;">Status</th>
+            </tr>
+            <tr>
+                <td colspan="4">Drug Free Workplace Policy</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Drug Free Workplace"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Hepatitis B in the Workplace</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Hepatitis B Policy"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Human Immunodeficiency Virus (HIV) and Acquired Immunodeficiency Syndrome (AIDS)</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="HIV/AIDS Policy"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Pulmonary Tuberculosis Workplace Policy</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Tuberculosis Policy"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Mental Health</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Mental Health Policy"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Standard Occupational First Aid & CPR with AED Training</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="First Aid & CPR with AED"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Bloodborne Pathogen Handling and Disease Prevention</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Bloodborne Pathogen Training"></td>
+            </tr>
+
+            <tr>
+                <th colspan="4" class="category-header">Security</th>
+                <th class="sub-header" style="font-size: 11px;">Status</th>
+            </tr>
+            <tr>
+                <td colspan="4">CTPAT</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="CTPAT"></td>
+            </tr>
+            <tr>
+                <td colspan="4">Security Management Policy</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="Security Management Policy"></td>
+            </tr>
+            <tr>
+                <td colspan="4">UA Brand protection</td>
+                <td class="rating-col"><input type="checkbox" class="training-cb" value="UA Brand Protection"></td>
+            </tr>
+
+            <tr class="text-input-row">
+                <td colspan="5">
+                    Employee Suggestions:
+                    <textarea class="text-area-box" id="employee_suggestions" name="employee_suggestions" placeholder="Isulat ang suhestiyon dito..."></textarea>
+                </td>
+            </tr>
+            <tr class="text-input-row">
+                <td colspan="5">
+                    Difficulty in Performing ones job / task:
+                    <textarea class="text-area-box" id="job_difficulties" name="job_difficulties" placeholder="Isulat ang mga naging kahirapan sa trabaho dito..."></textarea>
+                </td>
+            </tr>
+        </table>
+
+        <div class="btn-container">
+            <button type="submit" class="btn btn-submit">SUBMIT RESPONSE</button>
+            <button type="button" class="btn btn-admin" onclick="toggleDashboard()">VIEW REPORT DASHBOARD</button>
+        </div>
+    </form>
+
+
+    <!-- Dashboard Section -->
+    <div id="dashboardSection" class="dashboard-section">
+        <h2>📊 Analytics & Training Needs Dashboard</h2>
+        <p>Real-time aggregated metrics from local storage data records.</p>
+        <button class="btn btn-clear" onclick="clearDatabase()">Reset Data Logs</button>
+        <hr>
+        
+        <!-- Tatlong Pie Charts para sa Skills, Knowledge, at Abilities -->
+        <div class="pie-charts-grid">
+            <div class="chart-card">
+                <h4>Skills Rating Breakdown</h4>
+                <canvas id="skillsPieChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h4>Knowledge Rating Breakdown</h4>
+                <canvas id="knowledgePieChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h4>Abilities Rating Breakdown</h4>
+                <canvas id="abilitiesPieChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Mga dating bar charts para sa kabuuang score at compliance -->
+        <div class="charts-grid-bottom">
+            <div class="chart-card">
+                <h4>Core Performance Matrix (Overall Mean)</h4>
+                <canvas id="matrixChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h4>Mandatory Compliance Backlogs</h4>
+                <canvas id="complianceChart"></canvas>
+            </div>
+        </div>
+
+        <h3 style="margin-top:40px;">📋 Individual Submission Registry</h3>
+        <div style="overflow-x: auto;">
+            <table class="report-table" id="registryTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Factory</th>
+                        <th>Department / Sec</th>
+                        <th>Position</th>
+                        <th>Yrs Service</th>
+                        <th>Dev Needs Count</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // System definitions
+    const skillsKeys = ['skill1', 'skill2', 'skill3', 'skill4', 'skill5', 'skill6', 'skill7', 'skill8'];
+    const knowledgeKeys = ['know1', 'know2', 'know3'];
+    const abilitiesKeys = ['ability1', 'ability2', 'ability3', 'ability4', 'ability5', 'ability6', 'ability7', 'ability8', 'ability9'];
+
+    const matrixItemMap = {
+        'skill1': 'Measurement Accuracy', 'skill2': 'Product Quality', 'skill3': 'Bottleneck Mitigation', 'skill4': 'Core Competence',
+        'skill5': 'Interpersonal', 'skill6': 'Communication', 'skill7': 'Technical Knowhow', 'skill8': 'Innovation',
+        'know1': 'Dept Process', 'know2': 'KPI/KRA Understanding', 'know3': 'Job Functions',
+        'ability1': 'Initiative', 'ability2': 'Aggressiveness', 'ability3': 'Detail-Oriented', 'ability4': 'Accountability',
+        'ability5': 'Adaptability', 'ability6': 'Resilience', 'ability7': 'Reliability', 'ability8': 'Self Control', 'ability9': 'Attendance'
+    };
+
+    const ratingWeightMap = { 'Strength': 4, 'Proficient': 3, 'Developmental Need': 2, 'Not Applicable': 0 };
+    let chartInstances = {};
+
+    function saveResponse(e) {
+        e.preventDefault();
+        const form = document.getElementById('surveyForm');
+        const formData = new FormData(form);
+        
+        let evaluations = {};
+        for (let key in matrixItemMap) {
+            evaluations[key] = formData.get(key);
+        }
+
+        let nonCompletedTrainings = [];
+        document.querySelectorAll('.training-cb').forEach(cb => {
+            if (!cb.checked) { nonCompletedTrainings.push(cb.value); }
+        });
+
+        const submission = {
+            metadata: {
+                factory: document.getElementById('factory').value,
+                position: document.getElementById('position').value,
+                department: document.getElementById('department').value,
+                years_service: document.getElementById('years_service').value,
+                section: document.getElementById('section').value,
+                date: document.getElementById('assessment_date').value
+            },
+            evaluations: evaluations,
+            backlogs: nonCompletedTrainings
+        };
+
+        let currentLogs = JSON.parse(localStorage.getItem('tna_analytics_data')) || [];
+        currentLogs.push(submission);
+        localStorage.setItem('tna_analytics_data', JSON.stringify(currentLogs));
+
+        alert('Success! Assessment dataset successfully saved.');
+        form.reset();
+        
+        if (document.getElementById('dashboardSection').style.display === 'block') {
+            renderAnalyticsEngine();
+        }
+    }
+
+    function toggleDashboard() {
+        const dashboard = document.getElementById('dashboardSection');
+        if (dashboard.style.display === 'none' || !dashboard.style.display) {
+            dashboard.style.display = 'block';
+            renderAnalyticsEngine();
+            dashboard.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            dashboard.style.display = 'none';
+        }
+    }
+
+    function clearDatabase() {
+        if(confirm('Are you sure you want to scrub all records?')) {
+            localStorage.removeItem('tna_analytics_data');
+            renderAnalyticsEngine();
+        }
+    }
+
+    function renderAnalyticsEngine() {
+        const dataset = JSON.parse(localStorage.getItem('tna_analytics_data')) || [];
+        
+        // Linisin ang lumang charts
+        Object.keys(chartInstances).forEach(key => { if(chartInstances[key]) chartInstances[key].destroy(); });
+
+        const tbody = document.querySelector('#registryTable tbody');
+        tbody.innerHTML = dataset.length === 0 ? `<tr><td colspan="6" style="text-align:center;color:#888;">No submissions logged.</td></tr>` : '';
+        
+        // Tagatala para sa Pie Charts
+        let skillsDist = { 'Strength': 0, 'Proficient': 0, 'Developmental Need': 0, 'Not Applicable': 0 };
+        let knowDist = { 'Strength': 0, 'Proficient': 0, 'Developmental Need': 0, 'Not Applicable': 0 };
+        let abilityDist = { 'Strength': 0, 'Proficient': 0, 'Developmental Need': 0, 'Not Applicable': 0 };
+
+        let runningAverages = {};
+        let complianceBacklogCounter = {};
+
+        Object.keys(matrixItemMap).forEach(k => { runningAverages[k] = { totalPoints: 0, validResponses: 0 }; });
+        document.querySelectorAll('.training-cb').forEach(cb => { complianceBacklogCounter[cb.value] = 0; });
+
+        dataset.forEach(entry => {
+            let devCount = 0;
+            Object.keys(entry.evaluations).forEach(k => {
+                const rawVal = entry.evaluations[k];
+                if (!rawVal) return;
+
+                // Igrupo para sa kaukulang Pie Chart
+                if (skillsKeys.includes(k)) skillsDist[rawVal]++;
+                if (knowledgeKeys.includes(k)) knowDist[rawVal]++;
+                if (abilitiesKeys.includes(k)) abilityDist[rawVal]++;
+
+                if (rawVal === 'Developmental Need') devCount++;
+                if (ratingWeightMap[rawVal] > 0) {
+                    runningAverages[k].totalPoints += ratingWeightMap[rawVal];
+                    runningAverages[k].validResponses++;
+                }
+            });
+
+            entry.backlogs.forEach(item => { if(complianceBacklogCounter[item] !== undefined) complianceBacklogCounter[item]++; });
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${entry.metadata.date}</td><td>${entry.metadata.factory}</td>
+                <td>${entry.metadata.department} / ${entry.metadata.section}</td><td>${entry.metadata.position}</td>
+                <td>${entry.metadata.years_service}</td>
+                <td style="color:${devCount > 0 ? '#dc3545':'#28a745'}; font-weight:bold;">${devCount}</td>
+            `;
+            tbody.appendChild(row);
+        });
+
+        // Data arrays para sa Pie charts
+        const labelsPie = ['Strength', 'Proficient', 'Developmental Need', 'Not Applicable'];
+        const colorsPie = ['#28a745', '#17a2b8', '#dc3545', '#6c757d'];
+
+        // Lumikha ng Skills Pie Chart
+        chartInstances.skillsPie = new Chart(document.getElementById('skillsPieChart'), {
+            type: 'pie',
+            data: { labels: labelsPie, datasets: [{ data: Object.values(skillsDist), backgroundColor: colorsPie }] }
+        });
+
+        // Lumikha ng Knowledge Pie Chart
+        chartInstances.knowPie = new Chart(document.getElementById('knowledgePieChart'), {
+            type: 'pie',
+            data: { labels: labelsPie, datasets: [{ data: Object.values(knowDist), backgroundColor: colorsPie }] }
+        });
+
+        // Lumikha ng Abilities Pie Chart
+        chartInstances.abilityPie = new Chart(document.getElementById('abilitiesPieChart'), {
+            type: 'pie',
+            data: { labels: labelsPie, datasets: [{ data: Object.values(abilityDist), backgroundColor: colorsPie }] }
+        });
+
+        // Bar Chart 1: Core Performance Matrix
+        let matrixLabels = []; let matrixScores = [];
+        Object.keys(matrixItemMap).forEach(k => {
+            matrixLabels.push(matrixItemMap[k]);
+            matrixScores.push(runningAverages[k].validResponses > 0 ? (runningAverages[k].totalPoints / runningAverages[k].validResponses).toFixed(2) : 0);
+        });
+
+        chartInstances.matrix = new Chart(document.getElementById('matrixChart'), {
+            type: 'bar',
+            data: {
+                labels: matrixLabels,
+                datasets: [{ label: 'Mean Score (1-4)', data: matrixScores, backgroundColor: 'rgba(54, 162, 235, 0.7)' }]
+            },
+            options: { indexAxis: 'y', scales: { x: { min: 0, max: 4 } } }
+        });
+
+        // Bar Chart 2: Compliance Backlogs
+        chartInstances.comp = new Chart(document.getElementById('complianceChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(complianceBacklogCounter),
+                datasets: [{ label: 'Trainees Lacking This Course', data: Object.values(complianceBacklogCounter), backgroundColor: '#ffc107' }]
+            }
+        });
+    }
+</script>
+</body>
+</html>
